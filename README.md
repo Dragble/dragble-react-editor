@@ -29,6 +29,7 @@ The **fully AI-powered** React editor for **email templates** and **landing page
 - **Newsletter editor** with merge tags, dynamic content, and display conditions
 - Visual **email designer** — no HTML/CSS knowledge required for end users
 - Export to HTML, JSON, image, PDF, or ZIP
+- **Unlayer & Beefree Template Importer** — migrate external Unlayer/Beefree JSON templates via `importDesign()` with optional R2/S3 image re-hosting and automatic storage-limit fallback
 - Built-in image editor, AI content generation, and collaboration tools
 - Full TypeScript support
 - Lightweight React wrapper — just a single component or hook
@@ -429,9 +430,32 @@ Access the SDK via `editorRef.current?.editor` or the `editor` value from `useDr
 editor.loadDesign(design, options?);                   // void
 const result = await editor.loadDesignAsync(design, options?);
 // => { success, validRowsCount, invalidRowsCount, errors? }
+const imported = await editor.importDesign(unlayerOrBeefreeJson, {
+  format: "auto",
+  images: "upload",
+});
+// => { success, design, report, validation? }
 editor.loadBlank(options?);                            // void
 const { html, json } = await editor.getDesign();       // Promise
 ```
+
+### Importing Unlayer & Beefree Templates
+
+Convert and load existing Unlayer or Beefree JSON templates in one call. Set `images: "upload"` to re-host external images to your project storage (with automatic fallback to original URLs + `STORAGE_LIMIT_REACHED` warning if storage is full).
+
+```tsx
+const res = await editorRef.current?.editor?.importDesign(externalJson, {
+  format: "auto", // "auto" | "unlayer" | "beefree" | "dragble"
+  images: "upload", // "keep" | "upload"
+  fallbackMode: "html",
+});
+
+if (res?.success) {
+  console.log(`Imported ${res.report.sourceFormat} (${res.report.fidelityScore}% fidelity)`);
+}
+```
+
+See the [Template Importer guide](https://www.dragble.com/docs/guides/template-importer) for full details.
 
 ### Export
 
